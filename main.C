@@ -1,86 +1,130 @@
-#include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
 
-int menu(void);
-int cadastro(char nome[99]);
-int consulta(char nome[99]);
+#define MAX 100
+#define NOME 50
+#define TEL 20
 
-int main (void){
+int menu(void);
+int cadastro(char nomes[][NOME], char telefones[][TEL], int qtd);
+void listar(char nomes[][NOME], char telefones[][TEL], int qtd);
+void consulta(char nomes[][NOME], char telefones[][TEL], int qtd);
+int excluir(char nomes[][NOME], char telefones[][TEL], int qtd);
+
+int main(void){
+    char nomes[MAX][NOME], telefones[MAX][TEL];
+    int qtd = 0;
     int opcao;
-    char nome[99] = "";
 
     do{
         opcao = menu();
-        switch (opcao){
+
+        switch(opcao){
             case 1:
-                printf("\nCadastro de clientes: \n");
-                cadastro(nome);
+                qtd = cadastro(nomes, telefones, qtd);
                 break;
             case 2:
-                printf("\nConsulta de clientes: \n");
-                consulta(nome);
+                listar(nomes, telefones, qtd);
                 break;
             case 3:
-                printf("\nLista de clientes: \n");
+                consulta(nomes, telefones, qtd);
                 break;
             case 4:
-                printf("\nExcluir clientes: \n");
+                qtd = excluir(nomes, telefones, qtd);
                 break;
             case 5:
-                printf("\nAte Mais \n");
+                printf("Ate mais!\n");
                 break;
             default:
-                printf("\nContato nao encontrado! \n");
+                printf("Opcao invalida.\n");
         }
-
-    }while (opcao != 5);
+    }while(opcao != 5);
 
     return 0;
 }
-/*Funcao menu*/
+
 int menu(void){
-    int menu;
+    int opcao;
 
-    printf("\nMenu:\n");
-    printf("1.Cadastro de clientes: \n");
-    printf("2.Consulta de clientes: \n");
-    printf("3. Lista de clientes: \n");
-    printf("4. Excluir clientes: \n");
-    printf("5. Sair \n");
+    printf("\nAgenda de contatos\n");
+    printf("1 - Cadastrar contato\n");
+    printf("2 - Listar contatos\n");
+    printf("3 - Consultar contato\n");
+    printf("4 - Excluir contato\n");
+    printf("5 - Sair\n");
+    printf("Escolha uma opcao: ");
+    scanf("%d", &opcao);
 
-    printf("Digite a funcao desejada: ");
-    scanf(" %d", &menu);
-
-    return menu;
+    return opcao;
 }
 
-/*Funcao cadastro*/
-int cadastro(char nome[99]){
-    char telefone[99];
-    int contador = 0;
-
-    printf("Digite o nome do cliente: ");
-    scanf(" %[^\n]s", &nome[contador]);
-    printf("Digite o telefone do cliente: ");
-    scanf(" %[^\n]s", telefone);
-    printf("\nCadastro realizado com sucesso!\n");
-
-    contador++;
-    return 0;
-}
-
-/*Funcao Consulta*/
-int consulta(char nome[99]){
-    char busca[99];
-
-    printf("Digite o nome do cliente que deseja consultar: ");
-    scanf(" %98[^\n]s", busca);
-        if(strcmp(nome, busca) == 0){
-            printf("Cliente encontrado: %s\n", nome);
-            return 0;
-        }else{
-            printf("Cliente nao encontrado.\n");
-            return -1;
+int cadastro(char nomes[][NOME], char telefones[][TEL], int qtd){
+    if(qtd == MAX){
+        printf("Agenda cheia.\n");
+        return qtd;
     }
+
+    printf("Nome: ");
+    scanf(" %49[^\n]", nomes[qtd]);
+    printf("Telefone: ");
+    scanf(" %19[^\n]", telefones[qtd]);
+
+    printf("Contato cadastrado.\n");
+    return qtd + 1;
+}
+
+void listar(char nomes[][NOME], char telefones[][TEL], int qtd){
+    int i;
+
+    if(qtd == 0){
+        printf("Agenda vazia.\n");
+        return;
+    }
+
+    for(i = 0; i < qtd; i++){
+        printf("%d - %s | %s\n", i + 1, nomes[i], telefones[i]);
+    }
+}
+
+void consulta(char nomes[][NOME], char telefones[][TEL], int qtd){
+    char busca[NOME];
+    int i;
+    int encontrou = 0;
+
+    printf("Nome para consultar: ");
+    scanf(" %49[^\n]", busca);
+
+    for(i = 0; i < qtd; i++){
+        if(strcmp(nomes[i], busca) == 0){
+            printf("%s | %s\n", nomes[i], telefones[i]);
+            encontrou = 1;
+        }
+    }
+
+    if(!encontrou){
+        printf("Contato nao encontrado.\n");
+    }
+}
+
+int excluir(char nomes[][NOME], char telefones[][TEL], int qtd){
+    char busca[NOME];
+    int i, j;
+
+    printf("Nome para excluir: ");
+    scanf(" %49[^\n]", busca);
+
+    for(i = 0; i < qtd; i++){
+        if(strcmp(nomes[i], busca) == 0){
+            for(j = i; j < qtd - 1; j++){
+                strcpy(nomes[j], nomes[j + 1]);
+                strcpy(telefones[j], telefones[j + 1]);
+            }
+
+            printf("Contato excluido.\n");
+            return qtd - 1;
+        }
+    }
+
+    printf("Contato nao encontrado.\n");
+    return qtd;
 }
