@@ -53,7 +53,7 @@ int menu(void){
     printf("4 - Excluir contato\n");
     printf("5 - Sair\n");
     printf("Escolha uma opcao: ");
-    scanf("%d", &opcao);
+    scanf("%i", &opcao);
 
     return opcao;
 }
@@ -82,7 +82,7 @@ void listar(char nomes[][NOME], char telefones[][TEL], int qtd){
     }
 
     for(i = 0; i < qtd; i++){
-        printf("%d - %s | %s\n", i + 1, nomes[i], telefones[i]);
+        printf("%i - %s | %s\n", i + 1, nomes[i], telefones[i]);
     }
 }
 
